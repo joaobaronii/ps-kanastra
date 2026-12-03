@@ -1542,7 +1542,7 @@
                 <span class="mono">${santanderAffected.length} operações na fila · ${formatBRL(santanderTotal)}</span>
               </div>
               <div class="tr-outage-callout-text">
-                <strong>Nenhuma transação via Santander está conseguindo concluir a Liquidação.</strong> Não é um problema isolado desta operação — todas as listadas abaixo travaram pelo mesmo motivo (demais bancos como Bradesco seguem normais).</div>
+                <strong>Nenhuma transação via Santander está conseguiadesco seguem normais)ndo fazer a Liquidação.</strong> Não é um problema isolado desta operação — todas abaixo travaram
               <div class="tr-affected-chips">
                 ${santanderAffected
                   .map(
@@ -2262,13 +2262,6 @@
     switchView('monitor');
     clearOpFilters(true);
     renderAll();
-
-    const st = getStageMeta(nextOp.stage);
-    showToast(
-      `Novo travamento detectado: ${nextOp.id} parada há ${nextOp.minutesStuck} min em ${st.num}. ${st.name}.`,
-      'warning',
-      { label: 'Ver Transições →', onClick: () => openTransitionsForOp(nextOp.id) }
-    );
 
     setTimeout(() => {
       if (state.lastFlashedOpId === nextOp.id) {
