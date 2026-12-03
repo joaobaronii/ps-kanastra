@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitoramento do fluxo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-name">Hub</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navegação principal">
+        <div class="nav-group">
+          <div class="nav-group-label">Monitoramento</div>
+
+          <button class="nav-item active" data-view="monitor" id="nav-monitor">
+            <span class="nav-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </span>
+            <span class="nav-label">Monitoramento</span>
+            <span class="nav-badge nav-badge-danger" id="sidebar-critical-badge">0</span>
+          </button>
+
+          <button class="nav-item" data-view="tickets" id="nav-tickets">
+            <span class="nav-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 5v2M15 11v2M15 17v2"/>
+                <path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/>
+              </svg>
+            </span>
+            <span class="nav-label">Tickets para Tech</span>
+            <span class="nav-badge nav-badge-neutral" id="sidebar-tickets-badge">0</span>
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <h1 class="page-title" id="header-title">Monitoramento</h1>
+        </div>
+
+        <div class="topbar-right">
+          <button class="btn btn-ghost btn-icon-only" id="btn-reset-demo" title="Restaurar cenário inicial da demonstração" aria-label="Restaurar cenário inicial">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+          </button>
+
+          <button class="btn btn-simulate" id="btn-simulate">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            <span>Simular novo travamento</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: MONITOR DA ESTEIRA -->
+      <main class="view-container active" id="view-monitor">
+        <!-- KPI CARDS -->
+        <section class="kpi-grid" aria-label="Indicadores da esteira">
+          <button class="kpi-card kpi-danger" data-kpi-filter="erro_webhook" id="kpi-card-webhook">
+            <div class="kpi-top">
+              <span class="kpi-label">Falharam</span>
+              <span class="kpi-icon kpi-icon-danger">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value mono" id="kpi-webhook-count">0</div>
+            <div class="kpi-sub">Etapas com erro crítico definitivo</div>
+          </button>
+
+          <button class="kpi-card kpi-warning" data-kpi-filter="sla_exceeded" id="kpi-card-sla">
+            <div class="kpi-top">
+              <span class="kpi-label" id="kpi-sla-label">Paradas</span>
+              <span class="kpi-icon kpi-icon-warning">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value mono" id="kpi-sla-count">0</div>
+            <div class="kpi-sub">Novo estado intermediário</div>
+          </button>
+
+          <button class="kpi-card kpi-success" data-kpi-filter="proactive" id="kpi-card-proactive">
+            <div class="kpi-top">
+              <span class="kpi-label">Detecção Proativa</span>
+              <span class="kpi-icon kpi-icon-success">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value mono" id="kpi-proactive-rate">0%</div>
+            <div class="kpi-sub" id="kpi-proactive-sub">Identificadas antes do WhatsApp</div>
+          </button>
+        </section>
+
+        <!-- BANNER DE INCIDENTE EXTERNO (EX.: QUEDA API SANTANDER) -->
+        <section class="incident-banner" id="santander-incident-banner" aria-live="polite" hidden>
+          <!-- Populated by JS when Santander API outage is active -->
+        </section>
+
+        <!-- MINI 9-STAGE PIPELINE OVERVIEW -->
+        <section class="pipeline-strip" aria-label="Resumo das 9 etapas do fluxo">
+          <div class="pipeline-strip-header">
+            <span class="pipeline-strip-title">Fluxo da operação (9 Etapas Oficiais)</span>
+            <span class="pipeline-strip-hint">Clique em uma etapa para filtrar operações</span>
+          </div>
+          <div class="pipeline-steps-bar" id="pipeline-overview-bar">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- FILTER BAR -->
+        <section class="filter-bar" aria-label="Filtros da esteira">
+          <div class="search-input-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="filter-search" class="input-control search-input" placeholder="Buscar por ID, fundo, cedente, parceiro ou erro..." />
+          </div>
+
+          <div class="filter-controls">
+            <div class="multi-select" id="op-fund-multiselect">
+              <button type="button" class="multi-select-trigger" id="op-fund-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="multi-select-label" id="op-fund-label">Fundos: Todos</span>
+                <svg class="multi-select-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </button>
+              <div class="multi-select-popover" id="op-fund-popover" role="listbox" aria-multiselectable="true">
+                <div class="multi-select-search-wrap">
+                  <input type="text" class="input-control multi-select-search" id="op-fund-search" placeholder="Buscar fundo..." />
+                </div>
+                <div class="multi-select-actions">
+                  <button type="button" class="ms-link-btn" id="op-fund-select-all">Selecionar todos</button>
+                  <button type="button" class="ms-link-btn" id="op-fund-clear">Limpar</button>
+                </div>
+                <div class="multi-select-options" id="op-fund-options"></div>
+              </div>
+            </div>
+
+            <select id="filter-etapa" class="select-control" aria-label="Filtrar por etapa">
+              <option value="">Etapa: Todas (9)</option>
+            </select>
+
+            <select id="filter-status" class="select-control" aria-label="Filtrar por status">
+              <option value="">Status: Todos</option>
+              <option value="travada_sla">Amarelo · Parada</option>
+              <option value="erro_webhook">Vermelho · Falhou</option>
+              <option value="em_andamento">Em andamento</option>
+              <option value="concluida">Verde · Concluída</option>
+            </select>
+
+            <button class="btn btn-ghost btn-sm" id="btn-clear-filters" disabled>Limpar filtros</button>
+          </div>
+        </section>
+
+        <!-- ACTIVE FUND CHIPS (MONITOR) -->
+        <div class="active-chips-row" id="op-active-chips"></div>
+
+        <!-- OPERATIONS TABLE -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div class="panel-header-left">
+              <h2 class="panel-title">Operações em Monitoramento</h2>
+              <span class="count-pill" id="ops-result-count">0 operações</span>
+            </div>
+            <div class="panel-header-right">
+              <span class="legend-item"><span class="dot dot-warning"></span> Amarelo (Parada)</span>
+              <span class="legend-item"><span class="dot dot-danger"></span> Vermelho (Falhou)</span>
+              <span class="legend-item"><span class="dot dot-info"></span> Em andamento</span>
+              <span class="legend-item"><span class="dot dot-success"></span> Verde (Concluída)</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="operations-table">
+              <thead>
+                <tr>
+                  <th>Operação / Fundo </th>
+                  <th>Etapa Atual</th>
+                  <th>Status</th>
+                  <th>Tempo na Etapa</th>
+                  <th>Diagnóstico Rápido</th>
+                  <th class="col-action">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="operations-tbody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- VIEW 2: TRANSIÇÕES DA OPERAÇÃO (TELA COMPLETA) -->
+      <main class="view-container" id="view-transitions">
+        <!-- TOP ACTION BAR DA TELA DE TRANSIÇÕES -->
+        <section class="tr-topbar">
+          <div class="tr-topbar-left">
+            <button class="btn btn-secondary btn-sm" id="btn-back-to-monitor">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+              </svg>
+              <span>Voltar ao Monitor</span>
+            </button>
+
+            <div class="tr-op-switcher-wrap">
+              <label for="tr-op-switcher" class="tr-inline-label">Operação:</label>
+              <select id="tr-op-switcher" class="select-control tr-switcher-select" aria-label="Selecionar operação"></select>
+            </div>
+          </div>
+
+          <div class="tr-topbar-right">
+            <button class="btn btn-ghost btn-sm" id="btn-advance-clock" title="Simular passagem de tempo nesta etapa para ver o disparo do alerta Amarelo">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+              <span>+10 min na etapa</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- HEADER DA OPERAÇÃO SELECIONADA -->
+        <section class="tr-op-banner" id="tr-op-banner">
+          <!-- Populated by JS -->
+        </section>
+
+        <!-- HERO: DIAGRAMA VISUAL DAS 9 ETAPAS (VERDE / AMARELO / VERMELHO / CONTORNO BRANCO) -->
+        <section class="panel-card tr-flow-card">
+          <div class="tr-flow-header">
+            <div>
+              <h2 class="tr-flow-title">Fluxo Completo de Transições</h2>
+              <p class="tr-flow-subtitle">
+                Hoje o sistema exibe apenas <strong class="text-emerald">Verde</strong> e <strong class="text-danger">Vermelho</strong>. O estado intermediário <strong class="text-warning">Amarelo</strong> é disparado automaticamente após <strong class="mono text-warning" id="tr-sla-inline-x">X minutos</strong> sem avanço, mostrando o que ocorreu ou falta para o time de IS.
+              </p>
+            </div>
+            <div class="tr-legend">
+              <span class="tr-legend-item"><span class="tr-legend-circle lg-green"></span> Concluída</span>
+              <span class="tr-legend-item"><span class="tr-legend-circle lg-yellow"></span> Parada &gt;</span>
+              <span class="tr-legend-item"><span class="tr-legend-circle lg-red"></span> Falhou</span>
+              <span class="tr-legend-item"><span class="tr-legend-circle lg-pending"></span> Aguardando</span>
+            </div>
+          </div>
+
+          <div class="tr-diagram-scroll">
+            <div class="tr-flow-diagram" id="tr-flow-diagram">
+              <!-- Populated by JS: 9 circles + directional arrows -->
+            </div>
+          </div>
+
+          <div class="tr-diagram-footer">
+            <span class="tr-diagram-tip">Clique em qualquer etapa acima para inspecionar seu status e detalhes da transição.</span>
+            <span class="mono tr-diagram-progress" id="tr-diagram-progress">Etapa 6 de 9</span>
+          </div>
+        </section>
+
+        <!-- PAINEL DE DIAGNÓSTICO + AÇÕES NA MESMA TELA -->
+        <section class="tr-detail-grid">
+          <!-- COLUNA ESQUERDA: O QUE OCORREU / O QUE FALTA + AÇÕES + TICKET -->
+          <div class="tr-detail-main">
+            <div class="tr-insight-card" id="tr-insight-card">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- LOG TÉCNICO EXPANSÍVEL -->
+            <details class="tech-log-accordion" id="tr-tech-details">
+              <summary class="tech-log-summary">
+                <div class="tech-log-summary-left">
+                  <svg class="chevron-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"/>
+                  </svg>
+                  <span>Log Técnico</span>
+                </div>
+                <span class="tech-log-tag mono" id="tr-log-event">webhook.failed</span>
+              </summary>
+              <div class="tech-log-content">
+                <div class="tech-log-pills" id="tr-log-pills"></div>
+              </div>
+            </details>
+          </div>
+
+          <!-- COLUNA DIREITA: HISTÓRICO DE TRANSIÇÕES -->
+          <div class="tr-detail-side">
+            <div class="panel-card tr-side-card">
+              <div class="tr-side-header">
+                <h3 class="section-heading">Histórico de Transições</h3>
+                <span class="mono text-muted" style="font-size:11px;" id="tr-history-count">0 eventos</span>
+              </div>
+              <div class="tr-history-list" id="tr-history-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- VIEW 3: TICKETS PARA TECH -->
+      <main class="view-container" id="view-tickets">
+        <!-- TICKET KPI STRIP -->
+        <section class="ticket-summary-grid" aria-label="Resumo de tickets">
+          <button class="summary-mini-card active" data-ticket-status-card="">
+            <span class="summary-mini-label">Total de Tickets</span>
+            <span class="summary-mini-val mono" id="tck-stat-total">0</span>
+          </button>
+          <button class="summary-mini-card" data-ticket-status-card="aberto">
+            <span class="summary-mini-label">Abertos</span>
+            <span class="summary-mini-val mono text-danger" id="tck-stat-open">0</span>
+          </button>
+          <button class="summary-mini-card" data-ticket-status-card="em_analise">
+            <span class="summary-mini-label">Em análise Tech</span>
+            <span class="summary-mini-val mono text-warning" id="tck-stat-progress">0</span>
+          </button>
+          <button class="summary-mini-card" data-ticket-status-card="resolvido">
+            <span class="summary-mini-label">Resolvidos</span>
+            <span class="summary-mini-val mono text-emerald" id="tck-stat-resolved">0</span>
+          </button>
+        </section>
+
+        <!-- TICKETS IMPROVED FILTERS -->
+        <section class="filter-bar filter-bar-tickets" aria-label="Filtros avançados de tickets">
+          <div class="search-input-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="tck-filter-search" class="input-control search-input" placeholder="Buscar por ticket, operação, fundo, erro ou descrição..." />
+          </div>
+
+          <div class="filter-controls">
+            <div class="multi-select" id="tck-fund-multiselect">
+              <button type="button" class="multi-select-trigger" id="tck-fund-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="multi-select-label" id="tck-fund-label">Fundos: Todos</span>
+                <svg class="multi-select-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </button>
+              <div class="multi-select-popover" id="tck-fund-popover" role="listbox" aria-multiselectable="true">
+                <div class="multi-select-search-wrap">
+                  <input type="text" class="input-control multi-select-search" id="tck-fund-search" placeholder="Buscar fundo..." />
+                </div>
+                <div class="multi-select-actions">
+                  <button type="button" class="ms-link-btn" id="tck-fund-select-all">Selecionar todos</button>
+                  <button type="button" class="ms-link-btn" id="tck-fund-clear">Limpar</button>
+                </div>
+                <div class="multi-select-options" id="tck-fund-options"></div>
+              </div>
+            </div>
+
+            <select id="tck-filter-priority" class="select-control" aria-label="Filtrar por prioridade">
+              <option value="">Prioridade: Todas</option>
+              <option value="Alta">Alta</option>
+              <option value="Média">Média</option>
+            </select>
+
+            <select id="tck-filter-etapa" class="select-control" aria-label="Filtrar por etapa">
+              <option value="">Etapa: Todas</option>
+            </select>
+
+            <select id="tck-filter-squad" class="select-control" aria-label="Filtrar por squad">
+              <option value="">Squad: Todas</option>
+              <option value="N2 Tech">N2 Tech</option>
+              <option value="N2 Operações">N2 Operações</option>
+            </select>
+
+            <select id="tck-filter-status" class="select-control" aria-label="Filtrar por status do ticket">
+              <option value="">Status: Todos</option>
+              <option value="aberto">Aberto</option>
+              <option value="em_analise">Em análise Tech</option>
+              <option value="resolvido">Resolvido</option>
+            </select>
+
+            <button class="btn btn-ghost btn-sm" id="btn-clear-tck-filters" disabled>Limpar filtros</button>
+          </div>
+        </section>
+
+        <!-- ACTIVE FILTER CHIPS -->
+        <div class="active-chips-row" id="tck-active-chips"></div>
+
+        <!-- TICKETS TABLE -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div class="panel-header-left">
+              <h2 class="panel-title">Tickets Estruturados para Tech</h2>
+              <span class="count-pill" id="tck-result-count">0 tickets</span>
+            </div>
+            <div class="panel-header-right">
+              <span class="helper-badge">Filtros instantâneos · Contexto técnico anexado</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="tickets-table">
+              <thead>
+                <tr>
+                  <th>Ticket</th>
+                  <th>Operação / Fundo</th>
+                  <th>Etapa</th>
+                  <th>Squad</th>
+                  <th>Prioridade</th>
+                  <th>Resumo Técnico</th>
+                  <th>Status</th>
+                  <th>Criado em</th>
+                </tr>
+              </thead>
+              <tbody id="tickets-tbody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: ABRIR TICKET PARA TECH -->
+  <div class="modal-backdrop" id="ticket-modal-backdrop" aria-hidden="true"></div>
+  <div class="modal" id="ticket-modal" role="dialog" aria-modal="true" aria-labelledby="ticket-modal-title">
+    <div class="modal-header">
+      <div>
+        <span class="modal-eyebrow">Abertura assistida · Dados preenchidos automaticamente</span>
+        <h2 class="modal-title" id="ticket-modal-title">Gerar Ticket Estruturado para Tech</h2>
+      </div>
+      <button class="btn-close" id="btn-close-ticket-modal" aria-label="Fechar modal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <form class="modal-body" id="ticket-form">
+      <div class="form-group">
+        <label class="form-label" for="input-ticket-title">Título padronizado</label>
+        <input type="text" id="input-ticket-title" class="input-control" required />
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="input-ticket-priority">Prioridade</label>
+          <select id="input-ticket-priority" class="select-control">
+            <option value="Alta">Alta — Impacto / Cliente</option>
+            <option value="Média">Média — Investigação técnica</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-ticket-squad">Squad destino</label>
+          <select id="input-ticket-squad" class="select-control">
+            <option value="N2 Tech">N2 Tech</option>
+            <option value="N2 Operações">N2 Operações</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label" for="input-ticket-desc">Descrição técnica completa (diagnóstico + log do webhook)</label>
+          <span class="auto-filled-tag">Auto-preenchido</span>
+        </div>
+        <textarea id="input-ticket-desc" class="textarea-control mono" rows="10" required></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-copy-ticket-summary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span>Copiar resumo técnico</span>
+        </button>
+        <button type="submit" class="btn btn-primary" id="btn-submit-ticket">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+          <span>Enviar Ticket para Tech</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: DETALHE DO TICKET -->
+  <div class="modal-backdrop" id="ticket-detail-backdrop" aria-hidden="true"></div>
+  <div class="modal modal-sm" id="ticket-detail-modal" role="dialog" aria-modal="true" aria-labelledby="td-title">
+    <div class="modal-header">
+      <div>
+        <div class="td-header-badges" id="td-badges"></div>
+        <h2 class="modal-title" id="td-title">Detalhe do Ticket</h2>
+      </div>
+      <button class="btn-close" id="btn-close-td-modal" aria-label="Fechar detalhe">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body" id="td-body">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- GENERAL TOAST CONTAINER -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
